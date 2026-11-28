@@ -34,7 +34,7 @@
       <div class="wrap">
         <a class="back" href="../index.html">← 返回首页</a>
         <h1>客户 AI 用量看板</h1>
-        <p class="tagline">把多源采集的客户 AI 产品用量数据，做成可按客户切换、带配额预测告警的生产级看板——并把「演示」与「脱敏」做成产品内建能力。</p>
+        <p class="tagline">覆盖十余类 AI 产品的客户用量看板：多维表格长表物化入库，后端预计算、前端零计算渲染，30 秒回答「客户用了多少」之问。</p>
         <div class="actions">
           <span class="btn muted-btn">企业内部系统，可预约脱敏演示</span>
           <div class="tags">
@@ -51,25 +51,25 @@
           <h2>背景与问题</h2>
           <p class="section-lead">客户成功与售前团队需要回答一个问题：客户买了 AI 产品包之后，到底用起来没有、用得怎么样。</p>
           <div class="story">
-            <h3>用户故事 1 · 客户成功经理</h3>
-            <p>「我要按客户查看 AI 产品用量趋势，一眼看出哪家在闲置额度、哪家即将超额——而不是每周手工拼表格。」</p>
+            <h3>用户故事 1 · 运营</h3>
+            <p>「客户来电问用量，我要 30 秒内切到这家客户，看到总量、趋势与 Top 产品——不经过手工导数和 Excel 透视。」</p>
           </div>
           <div class="story">
-            <h3>用户故事 2 · 售前 / FDE</h3>
-            <p>「见客户前，我需要 60 秒讲清这家客户的用量结构：哪类产品用得多、对比同类客户差在哪、下季度额度够不够。」</p>
+            <h3>用户故事 2 · 销售 / CSM</h3>
+            <p>「月度复盘前，我直接截图一张 KPI 一眼可读的看板发出去，省掉整理报表的时间。」</p>
           </div>
           <div class="story">
-            <h3>用户故事 3 · 系统管理员</h3>
-            <p>「数据来自多个采集脚本和人工导入，我要一个唯一写入口，保证同一条用量记录永远不会重复入库。」</p>
+            <h3>用户故事 3 · 内部同事</h3>
+            <p>「多人同时打开看板互不影响——上游接口限流不能让看板集体不可用。」</p>
           </div>
-          <p><strong>痛点：</strong>采集链路多源异构（定时脚本、爬虫、人工 CSV），直接写库产生重复与冲突；用量数据含敏感客户信息，演示与培训场景不能露出真名。</p>
+          <p><strong>痛点：</strong>多维表格原生长表无法做「客户 × 产品 × 日期」交叉聚合，只能手动导数透视；早期后端直连上游接口，多用户并发即触发限流、看板集体不可用；全量明细在浏览器端逐行聚合卡顿明显。</p>
         </div>
       </section>
 
       <section class="alt">
         <div class="wrap">
           <h2>方案与架构</h2>
-          <p class="section-lead">读写路径分离：采集脚本只写 ingest 模块（唯一写入口），看板只读；数据经「清洗 → 去重 → upsert」三段管道入库，前端按客户维度渲染趋势与告警。</p>
+          <p class="section-lead">上游多维表格长表由本地同步脚本翻页拉取，经唯一 ingest 端点（清洗 → 去重 → 事务 upsert）物化进 PostgreSQL；看板后端只读数据库，把日期序列、堆叠序列、KPI、峰值日、Top 产品一次性预计算成 JSON，React 前端零计算直接渲染。看板永不调用上游 OpenAPI——上游限流只影响同步脚本，看板永远可用。</p>
           <div class="diagram">
             <img src="../assets/img/diagrams/dashboard-architecture.svg" alt="看板架构图：采集脚本 → ingest 唯一写入口（清洗/去重/upsert）→ Postgres → 读路径 API → React 看板">
           </div>
@@ -81,24 +81,28 @@
           <h2>关键技术点</h2>
           <ul class="tech-list">
             <li>
-              <strong class="choice">三层数据一致性防线（ADR-013）</strong> —
-              <span class="why">跨源写入会产生同一 (客户, 日期) 的重复行：应用层先去重，数据库再加业务唯一索引兜底，事务保证并发下不穿插。为什么：只靠应用层去重在多脚本并发时必然漏。效果：重复行归零，回补历史数据可重跑。</span>
+              <strong class="choice">读写路径分离 + 同步物化（ADR-001）</strong> —
+              <span class="why">看板只读平台 PostgreSQL，上游同步由本地脚本独立物化。为什么：早期后端直连上游，多用户并发即触发限流、看板集体不可用。效果：看板永不被上游限流拖垮，牺牲实时性换取可用性（分钟级延迟）。</span>
             </li>
             <li>
-              <strong class="choice">唯一写入口 + 读写路径分离</strong> —
-              <span class="why">全部写入收敛到 ingest 模块的三段管道（clean → dedup → upsert），看板后端纯只读。为什么：写入口多一个就多一类脏数据。效果：排查数据问题只需查一条链路。</span>
+              <strong class="choice">后端预计算，前端零 JS 计算（ADR-002）</strong> —
+              <span class="why">后端输出 dates / series / kpi / peakDay / topProducts 一次性 JSON，前端只负责渲染。为什么：全量明细交给浏览器逐行聚合会明显卡顿。效果：首屏 &lt; 1.5s，前端代码极简，加图只需扩后端契约。</span>
+            </li>
+            <li>
+              <strong class="choice">跨源数据一致性三层防线（ADR-011 / ADR-013）</strong> —
+              <span class="why">L1 应用层管道（清洗 → 源主键去重 → 业务键去重 → 事务 upsert）+ L2 数据库业务唯一索引 + L3 主键冲突退化逐行重试。为什么：每个数据源各自生成记录 ID，只按源主键查重会让同一逻辑行落成多行、聚合直接双计。效果：任何来源重复写入幂等、聚合永不多算，诊断 SQL 可重跑一步定位。</span>
+            </li>
+            <li>
+              <strong class="choice">ECharts 而非轻量图表库（ADR-007）</strong> —
+              <span class="why">需要堆叠面积图 + dataZoom 缩放联动 + 工具栏导图，且要求 Canvas 渲染性能。效果：堆叠/缩放/工具栏开箱即用，主题切换时读 CSS 变量即时重算配色。</span>
+            </li>
+            <li>
+              <strong class="choice">双主题体系 + MutationObserver 修复主题时序（ADR-009 / ADR-010）</strong> —
+              <span class="why">语义 token 全量替换硬编码色，三态切换（深色/浅色/跟随系统）；React effect 时序导致组件在主题类名落盘前读到旧变量，四轮常规修复未果后改用 MutationObserver 直接监听 html 类名。效果：三态全部正确、切换无白闪。</span>
             </li>
             <li>
               <strong class="choice">演示模式与脱敏模式内建（?demo=1 &amp; mask=1）</strong> —
-              <span class="why">demo 模式锁定视图、隐藏内部导航；mask 模式把客户名稳定映射为「客户A/B/C」。为什么：培训与对外演示不能靠人工打码。效果：任何截图、投屏、录屏天然脱敏——本页所有截图即为该模式产物。</span>
-            </li>
-            <li>
-              <strong class="choice">配额预测告警</strong> —
-              <span class="why">基于历史消耗斜率预测额度耗尽时间，超额风险提前标黄标红。为什么：事后看报表发现超额已经晚了。效果：客户成功团队从「解释超额」变为「提前干预」。</span>
-            </li>
-            <li>
-              <strong class="choice">统一错误契约与字段治理</strong> —
-              <span class="why">GlobalExceptionFilter 统一 API 错误结构，字段 ID 硬编码集中治理。为什么：前后端联调与监控告警都依赖稳定的错误与字段语义。效果：前端可按错误码分支处理，不再解析字符串。</span>
+              <span class="why">demo 模式锁定客户视图、精简导航、拦截内部页面；mask 模式把客户名会话内稳定映射为「客户A/B/C」。为什么：培训与对外演示不能靠人工打码。效果：任何截图、投屏、录屏天然脱敏——本页所有截图即为该模式产物。</span>
             </li>
           </ul>
         </div>
@@ -118,8 +122,8 @@
               <figcaption>浅色主题全貌：明暗双主题由同一套 design token 驱动</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/customer-ai-dashboard/quota-alert.jpg" alt="配额预测告警视图（脱敏）" loading="lazy">
-              <figcaption>配额预测告警：按历史消耗斜率提前标记超额风险</figcaption>
+              <img src="../assets/img/customer-ai-dashboard/quota-alert.jpg" alt="配额告警卡视图（脱敏）" loading="lazy">
+              <figcaption>配额告警卡：消耗进度条与阈值预警（黄 / 红档）</figcaption>
             </figure>
             <figure>
               <img src="../assets/img/customer-ai-dashboard/compare.jpg" alt="多客户对比视图（脱敏）" loading="lazy">
@@ -138,7 +142,8 @@
       <section>
         <div class="wrap">
           <h2>演示与复现</h2>
-          <p>企业内部系统，源码不公开；可预约现场或远程脱敏演示（系统自带演示模式，60–90 秒可讲完核心视图）。如需了解架构细节，欢迎邮件交流——我可以带着 ADR 与数据管道设计文档 walkthrough。</p>
+          <p>企业内部系统，源码不公开；可预约现场或远程脱敏演示——按 60–90 秒八步走位：① 全貌与数据更新节奏 → ② KPI 四卡（累计 / 日均 / 峰值日 / 接入产品数）→ ③ 悬停趋势图看单日产品明细 → ④ 缩放区间、Top-5 联动 → ⑤ 配额告警卡进度条与阈值预警 → ⑥ 时间范围切换 + 一键导出 CSV → ⑦ 多客户对比（最多 5 家）→ ⑧ 深浅主题切换与数据滞后提示。</p>
+          <p><strong>脱敏承诺：</strong>对外录屏与截图一律开启演示模式 + 脱敏开关，客户名只以「客户A/B/C」泛指出现；演示前检查无报错文案、版本号在位。</p>
           <div class="pager">
             <span></span>
             <a href="ai-agent-mvp.html">下一个：零框架 AI Agent →</a>

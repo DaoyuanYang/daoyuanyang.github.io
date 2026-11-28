@@ -34,7 +34,7 @@
       <div class="wrap">
         <a class="back" href="../index.html">← 返回首页</a>
         <h1>俱乐部管理系统</h1>
-        <p class="tagline">真实上线过的大学网球俱乐部管理系统：联赛排阵、天梯排名、教练课管理——以及一段跨越五年的系统性现代化演进。</p>
+        <p class="tagline">五年持续演进的校网球俱乐部赛事与排行榜应用：Pennant 联赛、Ladder 天梯、教练课报名，从 CRA 渐进现代化到 Vite + React 18 + TS。</p>
         <div class="actions">
           <span class="btn muted-btn">源码私有，可约现场演示</span>
           <div class="tags">
@@ -51,18 +51,18 @@
           <h2>背景与问题</h2>
           <p class="section-lead">俱乐部的联赛（Pennant）、天梯（Ladder）和中级教练课三套业务，此前靠表格和口头协调运转。</p>
           <div class="story">
-            <h3>用户故事 1 · 队员</h3>
-            <p>「每轮比赛前我提交自己哪天有空，管理员从有空的人里排阵；比分出来后，我想马上看到天梯排名变化。」</p>
+            <h3>用户故事 1 · 俱乐部选手</h3>
+            <p>「随时查看赛程比分与当前排行榜名次，并在截止前申报某一轮的出勤——不用在群里反复接龙。」</p>
           </div>
           <div class="story">
             <h3>用户故事 2 · 管理员</h3>
-            <p>「排阵、录比分、导出赛程表要在同一个系统里完成；注册的新用户我先审批再放行。」</p>
+            <p>「创建赛季 / 轮次 / 比赛、从出勤选手中排阵、维护成员名单——排赛与名册一处搞定。」</p>
           </div>
           <div class="story">
-            <h3>用户故事 3 · 维护者（五年后）</h3>
-            <p>「这个系统还要继续跑：把 2021 年的 CRA + webpack 4 技术栈整体迁到 Vite + React 18，并渐进补上类型和测试。」</p>
+            <h3>用户故事 3 · 新注册用户</h3>
+            <p>「注册后立刻收到确认邮件，审批通过后再收到放权通知——权限发放流程透明可预期。」</p>
           </div>
-          <p><strong>痛点：</strong>三套业务规则（可用性→排阵、双人比分互证→天梯、报名→教练课）各有微妙约束，散落在表格里必然出错；同时系统生命周期长，技术栈不能烂在 2021 年。</p>
+          <p><strong>痛点：</strong>排名规则随赛季调整，存死名次的数据结构改一次就要迁一次数据；依赖真实云项目的开发与演示路径门槛高，换机器 / 对外演示都要账号与网络；老工具链（CRA + 旧依赖）维护成本高，还有真实设备兼容问题要单独修。</p>
         </div>
       </section>
 
@@ -81,24 +81,24 @@
           <h2>关键技术点</h2>
           <ul class="tech-list">
             <li>
-              <strong class="choice">天梯排名客户端计算</strong> —
-              <span class="why">为什么：Firestore 只存每场比分（score），排名是比分的派生数据，存排名会造成双写不一致。效果：任何时刻由比分重算排名，结果可复现，云函数与客户端共用同一 <code>computeRanking</code> 实现。</span>
+              <strong class="choice">五年渐进式现代化，而非推倒重写</strong> —
+              <span class="why">先在 CRA（react-scripts 4 / React 17 / Firebase 8）上保活迭代，再一次性系统迁移到 Vite 5 + React 18 + Firebase 10 + TypeScript + Vitest。为什么：功能长期在跑不能停，迁移要配测试兜底才敢动。效果：同一仓库 191 次提交完整可追溯，迁移后 59 条用例全绿。</span>
+            </li>
+            <li>
+              <strong class="choice">Prototype 模式：Vite alias 整体替换 Firebase SDK</strong> —
+              <span class="why">vite.config 把 <code>firebase/firestore|auth|app</code> 三个包名 alias 到 <code>src/demo/</code> 内存实现（带种子数据）。为什么：演示、开发、测试都不该依赖真实云账号与网络，刷新即重置的确定性对回归至关重要。效果：<code>npm run dev</code> 零配置出全套演示数据——本页截图全部来自此模式。</span>
+            </li>
+            <li>
+              <strong class="choice">排名逻辑纯函数化（存分数不存名次）</strong> —
+              <span class="why"><code>computeRanking.ts</code> 无副作用、按总分降序赋名次（并列共享、后续跳号）。为什么：计分规则随赛季修订，名次是派生值。效果：11 条排名用例覆盖并列与边界，改规则零数据迁移。</span>
+            </li>
+            <li>
+              <strong class="choice">Cloud Functions 审批与通知链</strong> —
+              <span class="why">注册触发器建档进待审批集合 + 欢迎邮件 + 管理员通知；审批文档创建触发放权邮件；收件配置走环境变量不进代码库。效果：注册 → 审批 → 放权全流程邮件闭环，配置零入库。</span>
             </li>
             <li>
               <strong class="choice">双人比分互证</strong> —
-              <span class="why">为什么：对阵双方各自填报比分，不一致就说明有一方记错。效果：录入时即刻暴露矛盾，避免错误比分污染天梯。</span>
-            </li>
-            <li>
-              <strong class="choice">Prototype 模式（构建期 alias）</strong> —
-              <span class="why">为什么：演示、开发与测试不应依赖真实后端与真实数据。效果：Vite 配置把 <code>firebase/*</code> 指到内存实现 + seed 假数据，刷新即重置——本页截图全部来自该模式，零真实数据。</span>
-            </li>
-            <li>
-              <strong class="choice">五年系统性现代化</strong> —
-              <span class="why">为什么：CRA + webpack 4 已停止演进，升级不能一次推倒重来。效果：迁移到 Vite + React 18，渐进引入 TypeScript（数据层与 UI 原语先行），补上 Vitest 测试（排名、seed、规则等 60 个用例），Firebase SDK 升级到 v10。</span>
-            </li>
-            <li>
-              <strong class="choice">云函数事件驱动</strong> —
-              <span class="why">为什么：新比分文档创建后才需要重算，轮询是浪费。效果：<code>onDocumentCreated</code> 触发排名更新；注册链路（创建用户 → 初始化档案 → 发邮件）同样事件驱动。</span>
+              <span class="why">对阵双方各自填报比分，不一致即刻暴露记错。效果：错误比分在录入环节就被拦下，不污染天梯。</span>
             </li>
           </ul>
         </div>
@@ -110,27 +110,27 @@
           <p class="section-lead">2022 年起真实上线服务俱乐部；以下截图为 Prototype 演示模式（虚构数据，刷新即重置）。</p>
           <div class="gallery">
             <figure>
-              <img src="../assets/img/anutc-app/ladder.jpg" alt="天梯积分榜页面（演示数据）" loading="lazy">
-              <figcaption>天梯积分榜：由比分实时计算的排名</figcaption>
+              <img src="../assets/img/anutc-app/ladder.png" alt="天梯积分榜页面（演示数据）" loading="lazy">
+              <figcaption>天梯积分榜：由比分实时计算的排名，并列共享名次</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/anutc-app/pennant.jpg" alt="联赛赛程页面（演示数据）" loading="lazy">
-              <figcaption>联赛视图：赛程、可用性与排阵</figcaption>
+              <img src="../assets/img/anutc-app/pennant-matchday.png" alt="联赛出勤申报页面（演示数据）" loading="lazy">
+              <figcaption>联赛出勤：availability 开关、已报名选手与排阵</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/anutc-app/home.jpg" alt="系统首页（演示数据）" loading="lazy">
-              <figcaption>系统首页：三大业务入口</figcaption>
+              <img src="../assets/img/anutc-app/coaching.png" alt="教练课管理页面（演示数据）" loading="lazy">
+              <figcaption>教练课管理：报名名单与候补选手双表联动</figcaption>
             </figure>
             <figure>
-              <img src="../assets/img/anutc-app/admin.jpg" alt="管理视图（演示数据）" loading="lazy">
-              <figcaption>管理视图：审批、录入与导出</figcaption>
+              <img src="../assets/img/anutc-app/admin-matchday.png" alt="管理视图（演示数据）" loading="lazy">
+              <figcaption>管理视图：赛季 / 轮次 / 比赛的创建与维护</figcaption>
             </figure>
           </div>
           <div class="facts">
-            <div class="fact"><span class="num">5 年</span><span class="desc">2021 → 2026 持续演进</span></div>
-            <div class="fact"><span class="num">191</span><span class="desc">次提交</span></div>
-            <div class="fact"><span class="num">~60</span><span class="desc">个测试用例</span></div>
-            <div class="fact"><span class="num">4</span><span class="desc">项技术栈大迁移</span></div>
+            <div class="fact"><span class="num">5 年</span><span class="desc">2021-06 → 2026-11 持续演进</span></div>
+            <div class="fact"><span class="num">191</span><span class="desc">次提交，同一仓库可追溯</span></div>
+            <div class="fact"><span class="num">59</span><span class="desc">条 Vitest 用例全绿（6 文件）</span></div>
+            <div class="fact"><span class="num">2 阶段</span><span class="desc">保活迭代 → 系统性迁移</span></div>
           </div>
         </div>
       </section>
@@ -138,7 +138,8 @@
       <section>
         <div class="wrap">
           <h2>演示与复现</h2>
-          <p>源码私有，可预约现场演示：Prototype 模式一条命令即可在本地跑起来，全部界面数据为内置虚构 seed，刷新即重置——演示过程不接触任何真实数据。若你对「天梯排名算法」或「五年的迁移决策」感兴趣，我可以带着迁移前后的对照 walkthrough。</p>
+          <p>源码私有，可预约现场演示。现场演示免配置：<code>npm install</code> → <code>npm run dev</code>（Prototype 模式加载内存种子数据，无需任何 Firebase 凭据）→ 依次走竞赛排行榜（名次 / 分数 / 可编辑表格）→ Pennant 赛程与出勤申报 → 管理员排阵与审批流。</p>
+          <p>可当场跑 <code>npm test</code>（Vitest 6 文件 59 用例），另有 <code>typecheck</code> / <code>lint</code> / <code>format</code> 一键复核。可讲的工程叙事：同一仓库五年的渐进现代化、存分不存名次的数据模型、审批邮件闭环——每条都有 git 历史与测试背书。</p>
           <div class="pager">
             <a href="ai-agent-mvp.html">← 上一个：零框架 AI Agent</a>
             <span></span>

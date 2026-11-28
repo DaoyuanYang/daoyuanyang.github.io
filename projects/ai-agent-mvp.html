@@ -51,18 +51,18 @@
           <h2>背景与问题</h2>
           <p class="section-lead">框架帮我们屏蔽了细节，但也让人说不清 agent 到底是什么。这个项目反其道而行：把循环裸露出来。</p>
           <div class="story">
-            <h3>用户故事 1 · 想搞懂 agent 的工程师</h3>
-            <p>「我不想装 LangChain，只想看到一次真实的 tool-calling 循环长什么样：模型怎么决定调工具、结果怎么回给模型、什么时候停。」</p>
+            <h3>用户故事 1 · 想搞懂 Agent 的工程师</h3>
+            <p>「我想要一个可一口气通读的最小实现，把循环、沙箱、会话、流式每一层都讲清楚，而不是隔着框架黑盒。」</p>
           </div>
           <div class="story">
-            <h3>用户故事 2 · 要本地跑演示的人</h3>
-            <p>「我要在没有外网的环境里演示 agent：本地 Ollama 或任意 OpenAI 兼容 API 都能接，一条命令起服务。」</p>
+            <h3>用户故事 2 · 面试 / 客户演示者</h3>
+            <p>「一条命令启动、预设任务稳定收敛、每一步实时长在时间线上——演示过程可视可控。」</p>
           </div>
           <div class="story">
-            <h3>用户故事 3 · 在意安全的部署者</h3>
-            <p>「agent 能读写文件，我必须确认它读不出工作区之外、写不进输出目录之外，密钥也不进代码。」</p>
+            <h3>用户故事 3 · 真实使用者</h3>
+            <p>「它能读写本地工作区完成真任务，同时路径不越界、密钥不进日志——安全边界经得起追问。」</p>
           </div>
-          <p><strong>痛点：</strong>主流框架抽象层厚，教学与排障时看不到内核；而从零手写又容易在 SSE、会话持久化、路径安全上踩坑。</p>
+          <p><strong>痛点：</strong>框架封装让 Agent 原理不可通读、不可审计；玩具级 demo 没有会话持久化、没有停止手段、没有失败路径语义；本地 Agent 常见的路径逃逸与密钥泄漏缺少系统防线。</p>
         </div>
       </section>
 
@@ -81,24 +81,24 @@
           <h2>关键技术点</h2>
           <ul class="tech-list">
             <li>
-              <strong class="choice">≤10 轮工具调用循环，核心只有十几行</strong> —
-              <span class="why">为什么：agent 的本质就是「模型 → 工具 → 结果回填 → 再调模型」的受控循环，框架不能比这更简单。效果：读者能在一屏内看懂控制流，改工具只需注册一个函数。</span>
+              <strong class="choice">无框架单文件后端</strong> —
+              <span class="why">Python 标准库 ThreadingHTTPServer + 手写循环，全部后端收敛在一个 1116 行文件里，零 pip 依赖。为什么：要让原理可通读、可审计、面试可逐行讲。效果：一条命令启动，核心循环十几行可直接贴出来讲。</span>
             </li>
             <li>
-              <strong class="choice">token 级 SSE 流式 + 可中断</strong> —
-              <span class="why">为什么：长回答等全量返回体验太差，而停止按钮必须真正打断生成。效果：逐 token 渲染，停止操作 0.4 秒内生效（RUNBOOK 实测记录）。</span>
+              <strong class="choice">resolve-then-compare 双层沙箱</strong> —
+              <span class="why">读沙箱 = 整个工作区，先把 <code>../</code>、绝对路径、符号链接全部 resolve 再做前缀比对；写沙箱 = 仅 <code>output/</code>，叠加防覆盖 + 200KB 上限 + 原子写。为什么：路径逃逸必须在展开后比较才拦得住。效果：逃逸尝试被转成字符串错误回给模型（可换参数重试），循环永不死。</span>
             </li>
             <li>
-              <strong class="choice">双层路径沙箱</strong> —
-              <span class="why">为什么：读工具可遍历整个工作区、写工具只能写 <code>workspace/output/</code>，<code>../</code>、绝对路径、符号链接都要在解析层拦死。效果：SECURITY 文档给出每条失败路径的验证结果。</span>
+              <strong class="choice">token 级 SSE 流式 + 安全回退</strong> —
+              <span class="why">逐 chunk 发 token 帧；起跑前失败自动回退一次非流式，吐过 token 后再断流则直接报错、绝不重复渲染。为什么：既要逐字长出的时间线，又要失败语义清晰（final / error / stopped / done 帧族各司其职）。效果：协议可用 curl 原样演示，<code>MVP_STREAM=0</code> 可一键退回整段模式。</span>
             </li>
             <li>
-              <strong class="choice">91 条分层单测 + 离线脚本后端</strong> —
-              <span class="why">为什么：agent 循环依赖网络就测不稳。效果：配置/循环/工具/会话/HTTP/流式六层全部离线可测，smoke test 无头跑通全流程。</span>
+              <strong class="choice">检查点式停止（不杀线程）</strong> —
+              <span class="why">threading.Event 在每轮开始前与每个流 chunk 后检查，半截内容不写入历史。为什么：杀线程会留下残缺消息污染会话历史，停止不应是错误。效果：实测 0.4s 内回到空闲，再发下一条历史不串。</span>
             </li>
             <li>
-              <strong class="choice">密钥只走环境变量</strong> —
-              <span class="why">为什么：配置文件里的明文 key 是最常见的泄露源。效果：<code>config.json</code> 只存环境变量名，仓库无任何明文凭据。</span>
+              <strong class="choice">进门双门与密钥卫生</strong> —
+              <span class="why">所有 POST 强制 JSON Content-Type（415）+ Origin 白名单（403）；访问日志只记请求行不记 body，配置只存环境变量名，浏览器端 key 只驻内存。为什么：恶意网页的跨站简单请求带不了 JSON 头，两道门在建后端之前就把 CSRF 类请求挡掉。效果：密钥不落盘、不进日志、不进健康检查响应。</span>
             </li>
           </ul>
         </div>
@@ -128,8 +128,8 @@
           </div>
           <div class="facts">
             <div class="fact"><span class="num">1116</span><span class="desc">行单文件后端</span></div>
-            <div class="fact"><span class="num">91</span><span class="desc">条单测，全离线可跑</span></div>
-            <div class="fact"><span class="num">1 天</span><span class="desc">从零到交付（8 次提交）</span></div>
+            <div class="fact"><span class="num">91</span><span class="desc">条单测（14+7+29+12+19+10）</span></div>
+            <div class="fact"><span class="num">0.4s</span><span class="desc">停止生效，半截不落盘</span></div>
             <div class="fact"><span class="num">MIT</span><span class="desc">开源协议</span></div>
           </div>
         </div>
@@ -140,10 +140,10 @@
           <h2>演示与复现</h2>
           <pre><code>git clone https://github.com/DaoyuanYang/ai-agent-mvp.git
 cd ai-agent-mvp
-pip install -r requirements.txt        # 仅 requests
-python3 agent_mvp.py                   # 默认 http://localhost:8899
-python3 -m pytest tests/ -q            # 91 条单测</code></pre>
-          <p>支持本地 Ollama 与任意 OpenAI 兼容 API；仓库含六篇文档（架构 / API / 配置 / 安全 / 运维 / 扩展）与可离线阅读的图解页。</p>
+python3 agent_mvp.py                # 零 pip 依赖 → http://127.0.0.1:8899
+python3 -m unittest discover -p "test_*.py"   # 91 条单测，零网络</code></pre>
+          <p><strong>三种演示方式：</strong>① 点「▶ 预设任务」，时间线逐 token 长出，顶栏轮数 / 工具 / tokens 实时更新，3 轮稳定收敛；② curl 直连 <code>/api/chat</code> 展示原始 SSE 帧序列（session → step → token → final → done），适合技术讲解；③ 现场跑边界演示——路径越界被拦、假 key 报 401、运行中点停止即停且历史干净，失败路径全部按预期。</p>
+          <p>仓库含六篇文档（架构 / API / 配置 / 安全 / 运维 / 扩展）与可离线阅读的原理图解页。</p>
           <div class="pager">
             <a href="customer-ai-dashboard.html">← 上一个：客户 AI 用量看板</a>
             <a href="anutc-app.html">下一个：俱乐部管理系统 →</a>
