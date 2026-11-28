@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>杨道原 · 作品集 — AI 解决方案与全栈交付</title>
+  <meta name="description" content="杨道原的作品集：企业级客户 AI 用量看板、零框架 AI Agent、五年演进的俱乐部管理系统——三个项目覆盖数据工程、Agent 原理与长期演进的全栈交付。">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">杨道原 · 作品集</a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+      <nav class="nav">
+        <div class="dropdown">
+          <a href="projects/customer-ai-dashboard.html">项目 ▾</a>
+          <div class="dropdown-menu">
+            <a href="projects/customer-ai-dashboard.html">客户 AI 用量看板<span class="muted">企业级数据看板 · 生产在用</span></a>
+            <a href="projects/ai-agent-mvp.html">零框架 AI Agent<span class="muted">原理验证 · 开源 MIT</span></a>
+            <a href="projects/anutc-app.html">俱乐部管理系统<span class="muted">五年演进 · 真实上线</span></a>
+          </div>
+        </div>
+        <a href="#about">关于</a>
+        <a href="#contact">联系</a>
+        <a class="btn" href="mailto:yangdaoyuan172526@qq.com?subject=简历索取">简历请通过邮件索取</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>把数据链路与 Agent 能力<br>做成可演示的方案</h1>
+        <p class="tagline">AI 解决方案架构 · 技术售前 / FDE —— 从数据管道、看板到 Agent 工程，交付可运行、可验证、可脱敏演示的系统。</p>
+        <div class="cta">
+          <a class="btn" href="#projects">查看项目</a>
+          <a class="btn ghost" href="#contact">联系我</a>
+        </div>
+        <p class="meta">站内所有数据与客户名称均为示意，项目截图已做脱敏处理。</p>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="wrap">
+        <h2>项目</h2>
+        <p class="section-lead">三个项目分别代表三件事：企业级工程治理、底层原理讲透、长期演进的真实系统。</p>
+        <div class="cards">
+          <a class="card" href="projects/customer-ai-dashboard.html">
+            <div class="thumb">
+              <img src="assets/img/customer-ai-dashboard/dark-full.jpg" alt="客户 AI 用量看板（脱敏演示）缩略图" loading="lazy">
+            </div>
+            <div class="body">
+              <h3>客户 AI 用量看板</h3>
+              <p>把多源采集的客户 AI 产品用量数据，做成可按客户切换、带配额预测告警的生产级看板；内建演示与脱敏双模式。</p>
+              <div class="tags"><span class="tag">NestJS</span><span class="tag">React</span><span class="tag">ECharts</span><span class="tag">数据治理</span></div>
+              <span class="more">查看详情 →</span>
+            </div>
+          </a>
+          <a class="card" href="projects/ai-agent-mvp.html">
+            <div class="thumb">
+              <img src="assets/img/ai-agent-mvp/screenshot.png" alt="零框架 AI Agent 单页界面截图" loading="lazy">
+            </div>
+            <div class="body">
+              <h3>零框架 AI Agent（MVP）</h3>
+              <p>不用任何 agent 框架，1116 行 Python 把 LLM 工具调用循环、SSE 流式与路径沙箱完整讲透；开源 MIT，91 条单测。</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">SSE</span><span class="tag">Tool Calling</span><span class="tag">开源</span></div>
+              <span class="more">查看详情 →</span>
+            </div>
+          </a>
+          <a class="card" href="projects/anutc-app.html">
+            <div class="thumb">
+              <img src="assets/img/anutc-app/ladder.jpg" alt="俱乐部管理系统天梯页面（演示数据）缩略图" loading="lazy">
+            </div>
+            <div class="body">
+              <h3>俱乐部管理系统</h3>
+              <p>真实上线过的网球俱乐部管理系统：联赛排阵、天梯排名、教练课管理；五年间从 CRA/webpack 迁移到 Vite/React 18/TS 的系统性现代化。</p>
+              <div class="tags"><span class="tag">React</span><span class="tag">Firebase</span><span class="tag">TypeScript</span><span class="tag">5 年演进</span></div>
+              <span class="more">查看详情 →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap">
+        <h2>能力</h2>
+        <p class="section-lead">每条能力都由上面的项目反推，不是口号。</p>
+        <div class="capabilities">
+          <div class="cap">
+            <h3>企业级数据看板</h3>
+            <p>多源采集 → 唯一写入口 → 应用层去重 + 数据库唯一索引的三层数据一致性防线，13 条架构决策记录（ADR）可追溯。</p>
+          </div>
+          <div class="cap">
+            <h3>Agent 工程</h3>
+            <p>工具调用循环、token 级 SSE 流式、双层路径沙箱与 91 条分层单测——把 agent 原理写成可运行的教学样本。</p>
+          </div>
+          <div class="cap">
+            <h3>长期演进的全栈交付</h3>
+            <p>五年、191 次提交的真实系统：框架迁移、渐进式 TypeScript、客户端排名算法与零后端演示模式。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <h2>关于</h2>
+        <div class="about-grid">
+          <div>
+            <p>我是杨道原，现职 AI 解决方案方向（技术售前 / FDE），此前有咨询与数字化项目交付经历。日常工作是把客户侧的业务问题拆成数据链路与 AI 能力组合，并交付成可演示、可验收的系统。</p>
+            <p>这个站点收录了三个我主导的项目：一个生产在用的企业级看板、一个把 Agent 原理讲透的开源 MVP、一个跨越五年的社区系统。它们分别对应我的三个侧面：工程治理、原理深度与长期维护。</p>
+            <p>站内一切客户名称与业务数据均为示意；如需了解真实交付细节或现场演示，欢迎邮件联系。</p>
+          </div>
+          <div>
+            <ul class="contact-list">
+              <li><span class="label">邮箱</span><a href="mailto:yangdaoyuan172526@qq.com">yangdaoyuan172526@qq.com</a></li>
+              <li><span class="label">GitHub</span><a href="https://github.com/DaoyuanYang" target="_blank" rel="noopener">github.com/DaoyuanYang</a></li>
+              <li><span class="label">简历</span>请通过邮件索取（按方向提供对应版本）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="alt">
+      <div class="wrap">
+        <h2>联系</h2>
+        <p class="section-lead">求职、售前方案交流或现场演示预约，都可以直接发邮件，我会在 1–2 个工作日内回复。</p>
+        <a class="btn" href="mailto:yangdaoyuan172526@qq.com?subject=作品集联系">发送邮件</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 杨道原 · 站内数据与客户名称均为示意</span>
+      <span><a href="https://github.com/DaoyuanYang" target="_blank" rel="noopener">GitHub</a></span>
+    </div>
+  </footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

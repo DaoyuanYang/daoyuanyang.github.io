@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-label="全景架构图"><style>:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#11161d; --border:#2d333b;
+  --text:#e6edf3; --muted:#9da7b3; --accent:#58a6ff; --ok:#3fb950;
+  --warn:#d29922; --danger:#f85149;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:36px 20px 90px}
+header.hero{border-bottom:1px solid var(--border);padding-bottom:26px;margin-bottom:26px}
+h1{font-size:30px;line-height:1.3;margin:0 0 10px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.tag{display:inline-block;background:#132135;color:var(--accent);border:1px solid #1f3a5f;
+  border-radius:999px;padding:1px 10px;font-size:12.5px;margin-right:6px}
+img.shot{width:100%;border:1px solid var(--border);border-radius:10px;display:block;margin-top:18px}
+nav.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:22px 0 4px}
+nav.toc a{display:block;background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;color:var(--text);text-decoration:none;font-size:14.5px;transition:.15s}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+section{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:22px 24px 26px;margin:26px 0}
+section h2{font-size:21px;margin:0 0 6px;padding-top:2px}
+section h2 .no{color:var(--accent);font-family:ui-monospace,Menlo,monospace;margin-right:8px}
+.lead{color:var(--muted);font-size:15px;margin:0 0 16px}
+p{margin:12px 0}
+strong{color:#fff}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:#1b2029;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#a5d6ff}
+pre{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:14px 16px;
+  overflow-x:auto;font-size:13.5px;line-height:1.6;color:#c9d1d9;margin:14px 0}
+pre code{background:none;border:none;padding:0;color:inherit}
+.c-key{color:#7ee787}.c-com{color:#8b949e}.c-str{color:#a5d6ff}
+.svgwrap{overflow-x:auto;background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 8px;margin:16px 0 6px}
+.svgwrap svg{display:block;width:100%;min-width:760px;height:auto}
+.cap{color:var(--muted);font-size:13.5px;text-align:center;margin:2px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:14px 0 6px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top;white-space:normal}
+th{background:#1b2029;font-weight:600;white-space:nowrap}
+td code{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.callout{border-left:3px solid var(--accent);background:#132135;border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:14px 0;font-size:14.5px;color:#cfd9e4}
+.callout.warn{border-left-color:var(--warn);background:#241d10}
+.callout.ok{border-left-color:var(--ok);background:#11221a}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--warn)}
+/* SVG 元素样式（由页面样式表作用于内联 SVG） */
+.node{fill:#1c2430;stroke:#3b4454;stroke-width:1.2}
+.n-acc{fill:#132135;stroke:#58a6ff}
+.n-ok{fill:#12261a;stroke:#3fb950}
+.n-warn{fill:#2a2113;stroke:#d29922}
+.n-bad{fill:#2a1616;stroke:#f85149}
+.t{fill:#e6edf3;font-size:14px;font-weight:600;text-anchor:middle}
+.ts{fill:#9da7b3;font-size:11.5px;text-anchor:middle}
+.tl{fill:#9da7b3;font-size:12px}
+.lane{fill:#141a24;stroke:#3b4454;stroke-width:1.2;stroke-dasharray:5 4}
+.edge{stroke:#58a6ff;stroke-width:1.9;fill:none}
+.edge-d{stroke:#8b949e;stroke-width:1.7;fill:none;stroke-dasharray:7 6}
+.flow{stroke-dasharray:7 6;animation:dash 1.3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.flow,.edge-d{animation:none}}
+footer{color:var(--muted);font-size:13.5px;border-top:1px solid var(--border);
+  padding-top:16px;margin-top:30px}
+a{color:var(--accent)}</style>
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+      <marker id="a1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+    </defs>
+
+    <!-- 列1：浏览器 -->
+    <rect class="node" x="16" y="40" width="200" height="120" rx="9"/>
+    <text class="t" x="116" y="66">浏览器 UI</text>
+    <text class="ts" x="116" y="88">static/ index.html + app.js</text>
+    <text class="ts" x="116" y="110">时间线 / 会话侧栏 / 后端表单</text>
+    <text class="ts" x="116" y="132">key 只在内存 apiKeyMem</text>
+
+    <rect class="node" x="16" y="230" width="200" height="130" rx="9"/>
+    <text class="t" x="116" y="258">4 个沙箱工具</text>
+    <text class="ts" x="116" y="280">TOOL_FUNCS 553</text>
+    <text class="ts" x="116" y="304">list_dir · read_file</text>
+    <text class="ts" x="116" y="326">search_files · write_file</text>
+    <text class="ts" x="116" y="348">call_tool() 统一分发</text>
+
+    <rect class="node n-acc" x="16" y="395" width="200" height="60" rx="9"/>
+    <text class="t" x="116" y="421">DATA_DIR 沙箱根</text>
+    <text class="ts" x="116" y="443">读 = 全工作区 · 写 = 仅 output/</text>
+
+    <!-- 列2：服务端 -->
+    <rect class="node" x="330" y="40" width="250" height="120" rx="9"/>
+    <text class="t" x="455" y="66">HTTP 服务</text>
+    <text class="ts" x="455" y="88">Handler 850</text>
+    <text class="ts" x="455" y="110">do_GET 899 · do_POST 965</text>
+    <text class="ts" x="455" y="132">127.0.0.1:8899（只绑回环）</text>
+
+    <rect class="node n-acc" x="330" y="230" width="250" height="130" rx="9"/>
+    <text class="t" x="455" y="258">run_agent() 688</text>
+    <text class="ts" x="455" y="282">循环 ≤10 轮（MAX_TURNS）</text>
+    <text class="ts" x="455" y="306">emit(step/token/final/stopped)</text>
+    <text class="ts" x="455" y="330">工具结果回填 messages</text>
+    <text class="ts" x="455" y="352">空内容重试 1 次（819）</text>
+
+    <!-- 列3：后端 -->
+    <rect class="node" x="640" y="40" width="146" height="110" rx="9"/>
+    <text class="t" x="713" y="70">Ollama /v1</text>
+    <text class="ts" x="713" y="94">qwen3.8:27b</text>
+    <text class="ts" x="713" y="116">127.0.0.1:11434</text>
+    <text class="ts" x="713" y="136">keep_alive:1h</text>
+
+    <rect class="node" x="798" y="40" width="146" height="110" rx="9"/>
+    <text class="t" x="871" y="70">云端 OpenAI</text>
+    <text class="ts" x="871" y="94">兼容 API /v1</text>
+    <text class="ts" x="871" y="116">base_url + key</text>
+    <text class="ts" x="871" y="136">+ model 三参数</text>
+
+    <rect class="node" x="640" y="230" width="304" height="130" rx="9"/>
+    <text class="t" x="792" y="258">chat() 217 · stream_chat() 268</text>
+    <text class="ts" x="792" y="282">全项目唯一的 LLM 出口</text>
+    <text class="ts" x="792" y="306">OpenAICompatBackend（通吃 /v1 协议）</text>
+    <text class="ts" x="792" y="330">流式逐 chunk token / 失败回退整段</text>
+    <text class="ts" x="792" y="352">失败一律抛 LLMError</text>
+
+    <rect class="node n-warn" x="640" y="395" width="304" height="60" rx="9"/>
+    <text class="t" x="792" y="421">三级兜底配置链</text>
+    <text class="ts" x="792" y="443">请求体 &gt; MVP_* 环境变量 &gt; config.json</text>
+
+    <!-- 边 -->
+    <line class="edge flow" x1="216" y1="80" x2="324" y2="80" marker-end="url(#a1)"/>
+    <text class="ts" x="270" y="70">① POST /api/chat</text>
+
+    <line class="edge flow" x1="330" y1="130" x2="222" y2="130" marker-end="url(#a1)"/>
+    <text class="ts" x="270" y="152">② SSE 事件流回放</text>
+
+    <line class="edge" x1="455" y1="160" x2="455" y2="224" marker-end="url(#a1)"/>
+    <text class="tl" x="463" y="198">③ 开流跑循环</text>
+
+    <line class="edge flow" x1="580" y1="295" x2="634" y2="295" marker-end="url(#a1)"/>
+    <text class="ts" x="607" y="283">④ chat()/stream()</text>
+
+    <polyline class="edge" points="700,230 700,156" marker-end="url(#a1)" fill="none"/>
+    <text class="tl" x="708" y="200">⑤ HTTP</text>
+
+    <polyline class="edge" points="886,230 886,156" marker-end="url(#a1)" fill="none"/>
+    <text class="tl" x="894" y="200">⑤ HTTP</text>
+
+    <line class="edge" x1="792" y1="395" x2="792" y2="366" marker-end="url(#a1)"/>
+    <text class="tl" x="800" y="384">兜底默认值</text>
+
+    <line class="edge flow" x1="330" y1="295" x2="222" y2="295" marker-end="url(#a1)"/>
+    <text class="ts" x="276" y="283">⑥ call_tool</text>
+
+    <polyline class="edge-d" points="216,340 260,354 300,354 330,340"
+              marker-end="url(#a1d)" fill="none"/>
+    <text class="ts" x="273" y="376">结果回填 messages</text>
+
+    <line class="edge" x1="116" y1="360" x2="116" y2="389" marker-end="url(#a1)"/>
+    <text class="tl" x="124" y="382">先过沙箱</text>
+  </svg>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>客户 AI 用量看板 · 杨道原作品集</title>
+  <meta name="description" content="企业级客户 AI 产品用量看板：多源采集、唯一写入口、三层数据一致性防线，内建演示与脱敏双模式的生产级 React + NestJS 看板。">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">杨道原 · 作品集</a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+      <nav class="nav">
+        <div class="dropdown">
+          <a href="customer-ai-dashboard.html">项目 ▾</a>
+          <div class="dropdown-menu">
+            <a href="customer-ai-dashboard.html">客户 AI 用量看板<span class="muted">企业级数据看板 · 生产在用</span></a>
+            <a href="ai-agent-mvp.html">零框架 AI Agent<span class="muted">原理验证 · 开源 MIT</span></a>
+            <a href="anutc-app.html">俱乐部管理系统<span class="muted">五年演进 · 真实上线</span></a>
+          </div>
+        </div>
+        <a href="../index.html#about">关于</a>
+        <a href="../index.html#contact">联系</a>
+        <a class="btn" href="mailto:yangdaoyuan172526@qq.com?subject=简历索取">简历请通过邮件索取</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="project-head">
+      <div class="wrap">
+        <a class="back" href="../index.html">← 返回首页</a>
+        <h1>客户 AI 用量看板</h1>
+        <p class="tagline">把多源采集的客户 AI 产品用量数据，做成可按客户切换、带配额预测告警的生产级看板——并把「演示」与「脱敏」做成产品内建能力。</p>
+        <div class="actions">
+          <span class="btn muted-btn">企业内部系统，可预约脱敏演示</span>
+          <div class="tags">
+            <span class="tag">NestJS</span><span class="tag">React 19</span><span class="tag">ECharts</span>
+            <span class="tag">Drizzle ORM</span><span class="tag">数据治理</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <section>
+        <div class="wrap">
+          <h2>背景与问题</h2>
+          <p class="section-lead">客户成功与售前团队需要回答一个问题：客户买了 AI 产品包之后，到底用起来没有、用得怎么样。</p>
+          <div class="story">
+            <h3>用户故事 1 · 客户成功经理</h3>
+            <p>「我要按客户查看 AI 产品用量趋势，一眼看出哪家在闲置额度、哪家即将超额——而不是每周手工拼表格。」</p>
+          </div>
+          <div class="story">
+            <h3>用户故事 2 · 售前 / FDE</h3>
+            <p>「见客户前，我需要 60 秒讲清这家客户的用量结构：哪类产品用得多、对比同类客户差在哪、下季度额度够不够。」</p>
+          </div>
+          <div class="story">
+            <h3>用户故事 3 · 系统管理员</h3>
+            <p>「数据来自多个采集脚本和人工导入，我要一个唯一写入口，保证同一条用量记录永远不会重复入库。」</p>
+          </div>
+          <p><strong>痛点：</strong>采集链路多源异构（定时脚本、爬虫、人工 CSV），直接写库产生重复与冲突；用量数据含敏感客户信息，演示与培训场景不能露出真名。</p>
+        </div>
+      </section>
+
+      <section class="alt">
+        <div class="wrap">
+          <h2>方案与架构</h2>
+          <p class="section-lead">读写路径分离：采集脚本只写 ingest 模块（唯一写入口），看板只读；数据经「清洗 → 去重 → upsert」三段管道入库，前端按客户维度渲染趋势与告警。</p>
+          <div class="diagram">
+            <img src="../assets/img/diagrams/dashboard-architecture.svg" alt="看板架构图：采集脚本 → ingest 唯一写入口（清洗/去重/upsert）→ Postgres → 读路径 API → React 看板">
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>关键技术点</h2>
+          <ul class="tech-list">
+            <li>
+              <strong class="choice">三层数据一致性防线（ADR-013）</strong> —
+              <span class="why">跨源写入会产生同一 (客户, 日期) 的重复行：应用层先去重，数据库再加业务唯一索引兜底，事务保证并发下不穿插。为什么：只靠应用层去重在多脚本并发时必然漏。效果：重复行归零，回补历史数据可重跑。</span>
+            </li>
+            <li>
+              <strong class="choice">唯一写入口 + 读写路径分离</strong> —
+              <span class="why">全部写入收敛到 ingest 模块的三段管道（clean → dedup → upsert），看板后端纯只读。为什么：写入口多一个就多一类脏数据。效果：排查数据问题只需查一条链路。</span>
+            </li>
+            <li>
+              <strong class="choice">演示模式与脱敏模式内建（?demo=1 &amp; mask=1）</strong> —
+              <span class="why">demo 模式锁定视图、隐藏内部导航；mask 模式把客户名稳定映射为「客户A/B/C」。为什么：培训与对外演示不能靠人工打码。效果：任何截图、投屏、录屏天然脱敏——本页所有截图即为该模式产物。</span>
+            </li>
+            <li>
+              <strong class="choice">配额预测告警</strong> —
+              <span class="why">基于历史消耗斜率预测额度耗尽时间，超额风险提前标黄标红。为什么：事后看报表发现超额已经晚了。效果：客户成功团队从「解释超额」变为「提前干预」。</span>
+            </li>
+            <li>
+              <strong class="choice">统一错误契约与字段治理</strong> —
+              <span class="why">GlobalExceptionFilter 统一 API 错误结构，字段 ID 硬编码集中治理。为什么：前后端联调与监控告警都依赖稳定的错误与字段语义。效果：前端可按错误码分支处理，不再解析字符串。</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="alt">
+        <div class="wrap">
+          <h2>成果与验证</h2>
+          <p class="section-lead">以下截图全部通过内建 <code>?demo=1&amp;mask=1</code> 模式采集，客户名称已由系统自动映射为示意名。</p>
+          <div class="gallery">
+            <figure>
+              <img src="../assets/img/customer-ai-dashboard/dark-full.jpg" alt="看板深色主题全貌（脱敏）" loading="lazy">
+              <figcaption>深色主题全貌：KPI 卡 + 用量堆叠面积图（截图日期见图注）</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/customer-ai-dashboard/light-full.jpg" alt="看板浅色主题全貌（脱敏）" loading="lazy">
+              <figcaption>浅色主题全貌：明暗双主题由同一套 design token 驱动</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/customer-ai-dashboard/quota-alert.jpg" alt="配额预测告警视图（脱敏）" loading="lazy">
+              <figcaption>配额预测告警：按历史消耗斜率提前标记超额风险</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/customer-ai-dashboard/compare.jpg" alt="多客户对比视图（脱敏）" loading="lazy">
+              <figcaption>多客户对比：最多同时对比 5 家客户的用量结构</figcaption>
+            </figure>
+          </div>
+          <div class="facts">
+            <div class="fact"><span class="num">252</span><span class="desc">次提交，6 个月持续演进</span></div>
+            <div class="fact"><span class="num">13</span><span class="desc">条架构决策记录（ADR）</span></div>
+            <div class="fact"><span class="num">3 层</span><span class="desc">数据一致性防线</span></div>
+            <div class="fact"><span class="num">2 种</span><span class="desc">内建模式：演示 + 脱敏</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>演示与复现</h2>
+          <p>企业内部系统，源码不公开；可预约现场或远程脱敏演示（系统自带演示模式，60–90 秒可讲完核心视图）。如需了解架构细节，欢迎邮件交流——我可以带着 ADR 与数据管道设计文档 walkthrough。</p>
+          <div class="pager">
+            <span></span>
+            <a href="ai-agent-mvp.html">下一个：零框架 AI Agent →</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 杨道原 · 站内数据与客户名称均为示意</span>
+      <span><a href="../index.html">首页</a></span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

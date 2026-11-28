@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>零框架 AI Agent（MVP）· 杨道原作品集</title>
+  <meta name="description" content="不用任何 agent 框架的最小 AI Agent：1116 行 Python 实现工具调用循环、token 级 SSE 流式与双层路径沙箱，91 条单测，MIT 开源。">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">杨道原 · 作品集</a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">☰</button>
+      <nav class="nav">
+        <div class="dropdown">
+          <a href="customer-ai-dashboard.html">项目 ▾</a>
+          <div class="dropdown-menu">
+            <a href="customer-ai-dashboard.html">客户 AI 用量看板<span class="muted">企业级数据看板 · 生产在用</span></a>
+            <a href="ai-agent-mvp.html">零框架 AI Agent<span class="muted">原理验证 · 开源 MIT</span></a>
+            <a href="anutc-app.html">俱乐部管理系统<span class="muted">五年演进 · 真实上线</span></a>
+          </div>
+        </div>
+        <a href="../index.html#about">关于</a>
+        <a href="../index.html#contact">联系</a>
+        <a class="btn" href="mailto:yangdaoyuan172526@qq.com?subject=简历索取">简历请通过邮件索取</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="project-head">
+      <div class="wrap">
+        <a class="back" href="../index.html">← 返回首页</a>
+        <h1>零框架 AI Agent（MVP）</h1>
+        <p class="tagline">不装任何 agent 框架，1116 行 Python 把 LLM 工具调用循环、SSE 流式与安全沙箱完整讲透——一个可运行的 Agent 原理教学样本。</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/DaoyuanYang/ai-agent-mvp" target="_blank" rel="noopener">GitHub 仓库（MIT）</a>
+          <div class="tags">
+            <span class="tag">Python</span><span class="tag">SSE</span><span class="tag">Tool Calling</span>
+            <span class="tag">零依赖</span><span class="tag">开源</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <section>
+        <div class="wrap">
+          <h2>背景与问题</h2>
+          <p class="section-lead">框架帮我们屏蔽了细节，但也让人说不清 agent 到底是什么。这个项目反其道而行：把循环裸露出来。</p>
+          <div class="story">
+            <h3>用户故事 1 · 想搞懂 agent 的工程师</h3>
+            <p>「我不想装 LangChain，只想看到一次真实的 tool-calling 循环长什么样：模型怎么决定调工具、结果怎么回给模型、什么时候停。」</p>
+          </div>
+          <div class="story">
+            <h3>用户故事 2 · 要本地跑演示的人</h3>
+            <p>「我要在没有外网的环境里演示 agent：本地 Ollama 或任意 OpenAI 兼容 API 都能接，一条命令起服务。」</p>
+          </div>
+          <div class="story">
+            <h3>用户故事 3 · 在意安全的部署者</h3>
+            <p>「agent 能读写文件，我必须确认它读不出工作区之外、写不进输出目录之外，密钥也不进代码。」</p>
+          </div>
+          <p><strong>痛点：</strong>主流框架抽象层厚，教学与排障时看不到内核；而从零手写又容易在 SSE、会话持久化、路径安全上踩坑。</p>
+        </div>
+      </section>
+
+      <section class="alt">
+        <div class="wrap">
+          <h2>方案与架构</h2>
+          <p class="section-lead">单文件后端（配置 + 工具注册表 + 会话存储 + agent 循环 + HTTP/SSE）+ 零构建的原生 JS 前端；双后端可插拔（本地 Ollama / 任意 OpenAI 兼容 API），测试用脚本化后端离线跑。</p>
+          <div class="diagram">
+            <img src="../assets/img/ai-agent-mvp/arch-overview.svg" alt="全景架构图：浏览器 ↔ HTTP/SSE ↔ 单文件 agent 后端 ↔ LLM 后端与沙箱工具">
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>关键技术点</h2>
+          <ul class="tech-list">
+            <li>
+              <strong class="choice">≤10 轮工具调用循环，核心只有十几行</strong> —
+              <span class="why">为什么：agent 的本质就是「模型 → 工具 → 结果回填 → 再调模型」的受控循环，框架不能比这更简单。效果：读者能在一屏内看懂控制流，改工具只需注册一个函数。</span>
+            </li>
+            <li>
+              <strong class="choice">token 级 SSE 流式 + 可中断</strong> —
+              <span class="why">为什么：长回答等全量返回体验太差，而停止按钮必须真正打断生成。效果：逐 token 渲染，停止操作 0.4 秒内生效（RUNBOOK 实测记录）。</span>
+            </li>
+            <li>
+              <strong class="choice">双层路径沙箱</strong> —
+              <span class="why">为什么：读工具可遍历整个工作区、写工具只能写 <code>workspace/output/</code>，<code>../</code>、绝对路径、符号链接都要在解析层拦死。效果：SECURITY 文档给出每条失败路径的验证结果。</span>
+            </li>
+            <li>
+              <strong class="choice">91 条分层单测 + 离线脚本后端</strong> —
+              <span class="why">为什么：agent 循环依赖网络就测不稳。效果：配置/循环/工具/会话/HTTP/流式六层全部离线可测，smoke test 无头跑通全流程。</span>
+            </li>
+            <li>
+              <strong class="choice">密钥只走环境变量</strong> —
+              <span class="why">为什么：配置文件里的明文 key 是最常见的泄露源。效果：<code>config.json</code> 只存环境变量名，仓库无任何明文凭据。</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="alt">
+        <div class="wrap">
+          <h2>成果与验证</h2>
+          <p class="section-lead">原理图解与实测记录随仓库公开，双击 HTML 即可离线阅读。</p>
+          <div class="gallery">
+            <figure>
+              <img src="../assets/img/ai-agent-mvp/screenshot.png" alt="Agent 单页界面实测截图" loading="lazy">
+              <figcaption>单页 Web UI：会话侧栏 + 流式回答 + 停止按钮</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/ai-agent-mvp/agent-loop.svg" alt="Agent 循环状态机原理图" loading="lazy">
+              <figcaption>agent 循环状态机：等待 → 调用工具 → 回填 → 再推理</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/ai-agent-mvp/path-sandbox.svg" alt="路径沙箱解析流程原理图" loading="lazy">
+              <figcaption>路径沙箱：<code>_resolve</code> 对越界请求的拦截流程</figcaption>
+            </figure>
+            <figure>
+              <img src="../assets/img/ai-agent-mvp/sse-frames.svg" alt="SSE 帧结构原理图" loading="lazy">
+              <figcaption>SSE 帧结构：token 增量、工具事件与终止帧</figcaption>
+            </figure>
+          </div>
+          <div class="facts">
+            <div class="fact"><span class="num">1116</span><span class="desc">行单文件后端</span></div>
+            <div class="fact"><span class="num">91</span><span class="desc">条单测，全离线可跑</span></div>
+            <div class="fact"><span class="num">1 天</span><span class="desc">从零到交付（8 次提交）</span></div>
+            <div class="fact"><span class="num">MIT</span><span class="desc">开源协议</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>演示与复现</h2>
+          <pre><code>git clone https://github.com/DaoyuanYang/ai-agent-mvp.git
+cd ai-agent-mvp
+pip install -r requirements.txt        # 仅 requests
+python3 agent_mvp.py                   # 默认 http://localhost:8899
+python3 -m pytest tests/ -q            # 91 条单测</code></pre>
+          <p>支持本地 Ollama 与任意 OpenAI 兼容 API；仓库含六篇文档（架构 / API / 配置 / 安全 / 运维 / 扩展）与可离线阅读的图解页。</p>
+          <div class="pager">
+            <a href="customer-ai-dashboard.html">← 上一个：客户 AI 用量看板</a>
+            <a href="anutc-app.html">下一个：俱乐部管理系统 →</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 杨道原 · 站内数据与客户名称均为示意</span>
+      <span><a href="../index.html">首页</a></span>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

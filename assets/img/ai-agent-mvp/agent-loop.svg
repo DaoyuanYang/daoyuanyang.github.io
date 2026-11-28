@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="agent 循环状态机"><style>:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#11161d; --border:#2d333b;
+  --text:#e6edf3; --muted:#9da7b3; --accent:#58a6ff; --ok:#3fb950;
+  --warn:#d29922; --danger:#f85149;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:36px 20px 90px}
+header.hero{border-bottom:1px solid var(--border);padding-bottom:26px;margin-bottom:26px}
+h1{font-size:30px;line-height:1.3;margin:0 0 10px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.tag{display:inline-block;background:#132135;color:var(--accent);border:1px solid #1f3a5f;
+  border-radius:999px;padding:1px 10px;font-size:12.5px;margin-right:6px}
+img.shot{width:100%;border:1px solid var(--border);border-radius:10px;display:block;margin-top:18px}
+nav.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:22px 0 4px}
+nav.toc a{display:block;background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;color:var(--text);text-decoration:none;font-size:14.5px;transition:.15s}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+section{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:22px 24px 26px;margin:26px 0}
+section h2{font-size:21px;margin:0 0 6px;padding-top:2px}
+section h2 .no{color:var(--accent);font-family:ui-monospace,Menlo,monospace;margin-right:8px}
+.lead{color:var(--muted);font-size:15px;margin:0 0 16px}
+p{margin:12px 0}
+strong{color:#fff}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:#1b2029;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#a5d6ff}
+pre{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:14px 16px;
+  overflow-x:auto;font-size:13.5px;line-height:1.6;color:#c9d1d9;margin:14px 0}
+pre code{background:none;border:none;padding:0;color:inherit}
+.c-key{color:#7ee787}.c-com{color:#8b949e}.c-str{color:#a5d6ff}
+.svgwrap{overflow-x:auto;background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 8px;margin:16px 0 6px}
+.svgwrap svg{display:block;width:100%;min-width:760px;height:auto}
+.cap{color:var(--muted);font-size:13.5px;text-align:center;margin:2px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:14px 0 6px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top;white-space:normal}
+th{background:#1b2029;font-weight:600;white-space:nowrap}
+td code{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.callout{border-left:3px solid var(--accent);background:#132135;border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:14px 0;font-size:14.5px;color:#cfd9e4}
+.callout.warn{border-left-color:var(--warn);background:#241d10}
+.callout.ok{border-left-color:var(--ok);background:#11221a}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--warn)}
+/* SVG 元素样式（由页面样式表作用于内联 SVG） */
+.node{fill:#1c2430;stroke:#3b4454;stroke-width:1.2}
+.n-acc{fill:#132135;stroke:#58a6ff}
+.n-ok{fill:#12261a;stroke:#3fb950}
+.n-warn{fill:#2a2113;stroke:#d29922}
+.n-bad{fill:#2a1616;stroke:#f85149}
+.t{fill:#e6edf3;font-size:14px;font-weight:600;text-anchor:middle}
+.ts{fill:#9da7b3;font-size:11.5px;text-anchor:middle}
+.tl{fill:#9da7b3;font-size:12px}
+.lane{fill:#141a24;stroke:#3b4454;stroke-width:1.2;stroke-dasharray:5 4}
+.edge{stroke:#58a6ff;stroke-width:1.9;fill:none}
+.edge-d{stroke:#8b949e;stroke-width:1.7;fill:none;stroke-dasharray:7 6}
+.flow{stroke-dasharray:7 6;animation:dash 1.3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.flow,.edge-d{animation:none}}
+footer{color:var(--muted);font-size:13.5px;border-top:1px solid var(--border);
+  padding-top:16px;margin-top:30px}
+a{color:var(--accent)}</style>
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+      <marker id="a2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+    </defs>
+
+    <!-- 主链 -->
+    <rect class="node" x="40" y="40" width="170" height="70" rx="9"/>
+    <text class="t" x="125" y="70">进入 run_agent</text>
+    <text class="ts" x="125" y="92">system + 近 40 条历史 + user</text>
+
+    <rect class="node" x="260" y="40" width="180" height="70" rx="9"/>
+    <text class="t" x="350" y="70">emit llm_call</text>
+    <text class="ts" x="350" y="92">第 N 轮开始</text>
+
+    <rect class="node" x="500" y="40" width="200" height="70" rx="9"/>
+    <text class="t" x="600" y="70">call_llm()</text>
+    <text class="ts" x="600" y="92">TOOL_SPECS 88 · 流式/整段</text>
+
+    <rect class="node n-acc" x="760" y="35" width="170" height="80" rx="9"/>
+    <text class="t" x="845" y="68">有 tool_calls？</text>
+    <text class="ts" x="845" y="92">模型要调工具吗</text>
+
+    <!-- 工具链 -->
+    <rect class="node" x="745" y="175" width="190" height="70" rx="9"/>
+    <text class="t" x="840" y="205">解析 args + 执行</text>
+    <text class="ts" x="840" y="227">越界/异常 → 中文字符串</text>
+
+    <rect class="node" x="745" y="290" width="190" height="70" rx="9"/>
+    <text class="t" x="840" y="320">emit tool_call/result</text>
+    <text class="ts" x="840" y="342">role=tool 回填 messages</text>
+
+    <!-- 空内容分支 -->
+    <rect class="node n-warn" x="500" y="190" width="200" height="70" rx="9"/>
+    <text class="t" x="600" y="220">content 为空？</text>
+    <text class="ts" x="600" y="242">既不调工具也不回答</text>
+
+    <rect class="node" x="270" y="190" width="180" height="70" rx="9"/>
+    <text class="t" x="360" y="220">重试 1 次</text>
+    <text class="ts" x="360" y="242">emit note → continue</text>
+
+    <rect class="node n-bad" x="270" y="320" width="180" height="70" rx="9"/>
+    <text class="t" x="360" y="350">连续 2 次空</text>
+    <text class="ts" x="360" y="372">emit error(带 stats)</text>
+
+    <rect class="node n-ok" x="500" y="320" width="200" height="70" rx="9"/>
+    <text class="t" x="600" y="350">emit final(text)</text>
+    <text class="ts" x="600" y="372">带 stats → return</text>
+
+    <rect class="node n-bad" x="745" y="460" width="190" height="70" rx="9"/>
+    <text class="t" x="840" y="490">达到最大轮数 10</text>
+    <text class="ts" x="840" y="512">emit error(带 stats)</text>
+
+    <!-- 停止检查点（每轮开始前 + 每 chunk 后） -->
+    <rect class="node n-warn" x="35" y="190" width="180" height="70" rx="9"/>
+    <text class="t" x="125" y="220">stop_event 置位？</text>
+    <text class="ts" x="125" y="242">每轮开始前 · 每 chunk 后</text>
+
+    <rect class="node n-bad" x="35" y="320" width="180" height="70" rx="9"/>
+    <text class="t" x="125" y="350">emit stopped → return</text>
+    <text class="ts" x="125" y="372">半截 content 不进历史</text>
+
+    <!-- 边 -->
+    <line class="edge" x1="125" y1="110" x2="125" y2="184" marker-end="url(#a2)"/>
+    <line class="edge" x1="125" y1="260" x2="125" y2="314" marker-end="url(#a2)"/>
+    <text class="tl" x="133" y="296">是</text>
+    <polyline class="edge" points="215,225 240,225 240,75 254,75"
+              marker-end="url(#a2)" fill="none"/>
+    <text class="ts" x="252" y="170">否 → 继续</text>
+
+    <line class="edge" x1="440" y1="75" x2="494" y2="75" marker-end="url(#a2)"/>
+    <line class="edge flow" x1="700" y1="75" x2="754" y2="75" marker-end="url(#a2)"/>
+
+    <line class="edge flow" x1="840" y1="115" x2="840" y2="169" marker-end="url(#a2)"/>
+    <text class="tl" x="850" y="150">是</text>
+
+    <line class="edge flow" x1="840" y1="245" x2="840" y2="284" marker-end="url(#a2)"/>
+
+    <polyline class="edge flow" points="935,325 950,325 950,20 350,20 350,34"
+              marker-end="url(#a2)" fill="none"/>
+    <text class="ts" x="650" y="13">回填完成 → 下一轮重新问模型</text>
+
+    <polyline class="edge" points="790,115 790,150 600,150 600,184"
+              marker-end="url(#a2)" fill="none"/>
+    <text class="ts" x="700" y="143">否</text>
+
+    <line class="edge" x1="500" y1="225" x2="456" y2="225" marker-end="url(#a2)"/>
+    <text class="ts" x="478" y="216">是</text>
+
+    <line class="edge" x1="600" y1="260" x2="600" y2="314" marker-end="url(#a2)"/>
+    <text class="tl" x="608" y="296">否（有内容）</text>
+
+    <line class="edge" x1="360" y1="260" x2="360" y2="314" marker-end="url(#a2)"/>
+    <text class="tl" x="368" y="296">又空</text>
+
+    <line class="edge flow" x1="360" y1="190" x2="360" y2="116" marker-end="url(#a2)"/>
+    <text class="tl" x="368" y="156">重试 continue</text>
+
+    <polyline class="edge-d" points="440,95 470,95 470,495 739,495"
+              marker-end="url(#a2d)" fill="none"/>
+    <text class="tl" x="478" y="470">轮数用尽（&gt;10 轮）</text>
+  </svg>

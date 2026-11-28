@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="六步数据流泳道图"><style>:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#11161d; --border:#2d333b;
+  --text:#e6edf3; --muted:#9da7b3; --accent:#58a6ff; --ok:#3fb950;
+  --warn:#d29922; --danger:#f85149;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,"Microsoft YaHei",sans-serif;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:36px 20px 90px}
+header.hero{border-bottom:1px solid var(--border);padding-bottom:26px;margin-bottom:26px}
+h1{font-size:30px;line-height:1.3;margin:0 0 10px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.tag{display:inline-block;background:#132135;color:var(--accent);border:1px solid #1f3a5f;
+  border-radius:999px;padding:1px 10px;font-size:12.5px;margin-right:6px}
+img.shot{width:100%;border:1px solid var(--border);border-radius:10px;display:block;margin-top:18px}
+nav.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:22px 0 4px}
+nav.toc a{display:block;background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;color:var(--text);text-decoration:none;font-size:14.5px;transition:.15s}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+section{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:22px 24px 26px;margin:26px 0}
+section h2{font-size:21px;margin:0 0 6px;padding-top:2px}
+section h2 .no{color:var(--accent);font-family:ui-monospace,Menlo,monospace;margin-right:8px}
+.lead{color:var(--muted);font-size:15px;margin:0 0 16px}
+p{margin:12px 0}
+strong{color:#fff}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:#1b2029;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#a5d6ff}
+pre{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:14px 16px;
+  overflow-x:auto;font-size:13.5px;line-height:1.6;color:#c9d1d9;margin:14px 0}
+pre code{background:none;border:none;padding:0;color:inherit}
+.c-key{color:#7ee787}.c-com{color:#8b949e}.c-str{color:#a5d6ff}
+.svgwrap{overflow-x:auto;background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 8px;margin:16px 0 6px}
+.svgwrap svg{display:block;width:100%;min-width:760px;height:auto}
+.cap{color:var(--muted);font-size:13.5px;text-align:center;margin:2px 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:14px 0 6px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top;white-space:normal}
+th{background:#1b2029;font-weight:600;white-space:nowrap}
+td code{white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.callout{border-left:3px solid var(--accent);background:#132135;border-radius:0 8px 8px 0;
+  padding:10px 14px;margin:14px 0;font-size:14.5px;color:#cfd9e4}
+.callout.warn{border-left-color:var(--warn);background:#241d10}
+.callout.ok{border-left-color:var(--ok);background:#11221a}
+.kbd{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--warn)}
+/* SVG 元素样式（由页面样式表作用于内联 SVG） */
+.node{fill:#1c2430;stroke:#3b4454;stroke-width:1.2}
+.n-acc{fill:#132135;stroke:#58a6ff}
+.n-ok{fill:#12261a;stroke:#3fb950}
+.n-warn{fill:#2a2113;stroke:#d29922}
+.n-bad{fill:#2a1616;stroke:#f85149}
+.t{fill:#e6edf3;font-size:14px;font-weight:600;text-anchor:middle}
+.ts{fill:#9da7b3;font-size:11.5px;text-anchor:middle}
+.tl{fill:#9da7b3;font-size:12px}
+.lane{fill:#141a24;stroke:#3b4454;stroke-width:1.2;stroke-dasharray:5 4}
+.edge{stroke:#58a6ff;stroke-width:1.9;fill:none}
+.edge-d{stroke:#8b949e;stroke-width:1.7;fill:none;stroke-dasharray:7 6}
+.flow{stroke-dasharray:7 6;animation:dash 1.3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.flow,.edge-d{animation:none}}
+footer{color:var(--muted);font-size:13.5px;border-top:1px solid var(--border);
+  padding-top:16px;margin-top:30px}
+a{color:var(--accent)}</style>
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker>
+    </defs>
+
+    <rect class="lane" x="40" y="40" width="410" height="44" rx="8"/>
+    <text class="t" x="245" y="68">浏览器（static/ index.html + app.js）</text>
+    <rect class="lane" x="510" y="40" width="410" height="44" rx="8"/>
+    <text class="t" x="715" y="68">服务端 127.0.0.1:8899</text>
+
+    <rect class="node" x="40" y="110" width="410" height="96" rx="9"/>
+    <text class="t" x="245" y="142">① send() 组包 POST（app.js:268）</text>
+    <text class="ts" x="245" y="166">{message, session_id, backend}，key 只在内存 apiKeyMem</text>
+    <text class="ts" x="245" y="188">会话 id 缺省则由服务端新建</text>
+
+    <rect class="node n-warn" x="510" y="110" width="410" height="96" rx="9"/>
+    <text class="t" x="715" y="142">② do_POST 进门双门 + 校验（965）</text>
+    <text class="ts" x="715" y="166">415 非 JSON Content-Type · 403 Origin 白名单（946）</text>
+    <text class="ts" x="715" y="188">400 消息为空 / body 不是 JSON / build_backend 失败（未开流）</text>
+
+    <rect class="node" x="510" y="246" width="410" height="96" rx="9"/>
+    <text class="t" x="715" y="278">③ 开流：200 text/event-stream</text>
+    <text class="ts" x="715" y="302">首帧 session{id, title} 回传会话 id（1033）</text>
+    <text class="ts" x="715" y="324">定义 emit(event, data) 逐帧写 + flush（1023）</text>
+
+    <rect class="node n-acc" x="510" y="382" width="410" height="110" rx="9"/>
+    <text class="t" x="715" y="414">④ run_agent 逐步 emit（688）</text>
+    <text class="ts" x="715" y="438">token×N（content/reasoning 逐 chunk 长出）</text>
+    <text class="ts" x="715" y="460">step{llm_call/tool_call/tool_result} · final / error / stopped（带 stats）</text>
+    <text class="ts" x="715" y="482">每条消息经 on_persist 原子落盘 · BrokenPipe 静默返回</text>
+
+    <rect class="node" x="510" y="522" width="410" height="96" rx="9"/>
+    <text class="t" x="715" y="554">⑤ finally 必发 done</text>
+    <text class="ts" x="715" y="578">浏览器据此解锁发送按钮 + 刷新侧栏</text>
+    <text class="ts" x="715" y="600">HTTP/1.0 靠连接关闭定界（855）</text>
+
+    <rect class="node n-ok" x="40" y="522" width="410" height="96" rx="9"/>
+    <text class="t" x="245" y="554">⑥ 切帧 → 渲染时间线</text>
+    <text class="ts" x="245" y="578">按 \n\n 切帧 → 剥 "data: " → JSON.parse</text>
+    <text class="ts" x="245" y="600">handle() 210 分发，内容先过 esc() 59</text>
+
+    <line class="edge flow" x1="450" y1="158" x2="504" y2="158" marker-end="url(#a3)"/>
+    <line class="edge" x1="715" y1="206" x2="715" y2="240" marker-end="url(#a3)"/>
+    <line class="edge flow" x1="715" y1="342" x2="715" y2="376" marker-end="url(#a3)"/>
+    <line class="edge flow" x1="715" y1="492" x2="715" y2="516" marker-end="url(#a3)"/>
+    <line class="edge flow" x1="510" y1="570" x2="456" y2="570" marker-end="url(#a3)"/>
+  </svg>
